@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="鏈上監控台">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon180.png">
+<link rel="manifest" href="manifest.json">
+<title>鏈上監控台</title>
+<style>
+:root{--segbg:#e3e3e8;--bg:#f2f2f7;--card:#fff;--fill:rgba(120,120,128,.12);--fill2:rgba(120,120,128,.2);--lab:#000;--lab2:rgba(60,60,67,.62);--lab3:rgba(60,60,67,.32);--sep:rgba(60,60,67,.16);--acc:#2f6bff;--ok:#1f9d55;--crit:#c81e3a;--high:#e5484d;--mid:#e8890c;--low:#8e8e93;--vio:#7e57c2}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--segbg:#1f1f22;--bg:#000;--card:#1c1c1e;--fill:rgba(120,120,128,.24);--fill2:rgba(120,120,128,.36);--lab:#fff;--lab2:rgba(235,235,245,.62);--lab3:rgba(235,235,245,.3);--sep:rgba(84,84,88,.55);--acc:#5b8cff}}
+:root[data-theme=dark]{--segbg:#1f1f22;--bg:#000;--card:#1c1c1e;--fill:rgba(120,120,128,.24);--fill2:rgba(120,120,128,.36);--lab:#fff;--lab2:rgba(235,235,245,.62);--lab3:rgba(235,235,245,.3);--sep:rgba(84,84,88,.55);--acc:#5b8cff}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--lab);font:16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer}a{color:var(--acc);text-decoration:none}
+#app{max-width:880px;margin:0 auto;min-height:100svh;padding-bottom:calc(env(safe-area-inset-bottom) + 90px)}
+.nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.nav .back{color:var(--acc);font-size:17px;display:flex;align-items:center;gap:2px;min-width:64px;padding:6px 4px}
+.nav .ttl{flex:1;text-align:center;font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nav .r{min-width:64px}
+.big{font-size:32px;font-weight:800;letter-spacing:-.3px;padding:6px 18px 2px}
+.sub{color:var(--lab2);font-size:14.5px;padding:0 18px 12px;line-height:1.55}
+.sec{display:flex;align-items:baseline;justify-content:space-between;padding:18px 18px 8px}.sec h2{font-size:20px;font-weight:700}.sec small{color:var(--lab2);font-size:13px}
+.card{background:var(--card);border-radius:14px;margin:0 16px 12px;overflow:hidden}.pad{padding:14px 16px}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 16px;border-top:.5px solid var(--sep)}.row:first-child{border-top:0}
+.row .t{flex:1;min-width:0}.row .t b{display:block;font-size:15.5px;font-weight:600}.row .t small{display:block;color:var(--lab2);font-size:13px;line-height:1.45}
+.chev{width:8px;height:13px;flex:none;opacity:.35}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:13.5px;letter-spacing:-.2px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 32px);margin:0 16px 10px;padding:14px;border-radius:14px;background:var(--acc);color:#fff;font-weight:700;font-size:17px}.btn.s2{background:var(--card);color:var(--acc)}.btn.sm{padding:10px;font-size:15px}
+.btns{display:flex;gap:8px;margin:0 16px 10px}.btns .btn{margin:0;width:auto;flex:1}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 16px 12px}.kpi{background:var(--card);border-radius:14px;padding:12px 14px}.kpi b{display:block;font-size:24px;font-weight:800;letter-spacing:-.3px;font-variant-numeric:tabular-nums}.kpi small{color:var(--lab2);font-size:12.5px;line-height:1.4;display:block}
+.tag{display:inline-block;font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 7px;white-space:nowrap;color:#fff}
+.t-crit{background:var(--crit)}.t-high{background:var(--high)}.t-mid{background:var(--mid)}.t-low{background:var(--low)}.t-none{background:var(--ok)}.t-ofac{background:#3a3a3c}.t-hop{background:var(--mid)}
+.seg{display:flex;background:var(--segbg);border-radius:9px;padding:2px;margin:0 16px 12px}
+.seg button{flex:1;padding:7px 0;border-radius:7px;font-size:14px;font-weight:600;color:var(--lab2)}.seg button.on{background:var(--card);color:var(--lab);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;padding:6px 0 calc(env(safe-area-inset-bottom) + 4px);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:.5px solid var(--sep)}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10.5px;font-weight:600;color:var(--lab3);min-width:64px}.tabbar button.on{color:var(--acc)}.tabbar svg{width:25px;height:25px}
+.empty{color:var(--lab2);text-align:center;padding:28px 20px;font-size:15px}
+.src{color:var(--lab3);font-size:12px;padding:12px 20px 24px;line-height:1.6}
+input.tx{width:100%;border:0;border-radius:10px;background:var(--fill);padding:10px 12px;font-size:15px;outline:none}
+.search{display:flex;gap:8px;margin:0 16px 12px}.search input{flex:1;border:0;border-radius:12px;background:var(--card);padding:12px 14px;font:14px ui-monospace,Menlo,monospace;outline:none;min-width:0}.search button{background:var(--acc);color:#fff;border-radius:12px;padding:0 16px;font-weight:700}
+.risk{margin:0 16px 12px;border-radius:14px;padding:14px 16px;color:#fff}.risk b{font-size:22px;font-weight:800;display:block}.risk small{font-size:13.5px;opacity:.92;line-height:1.5;display:block}
+.hit{padding:12px 16px;border-top:.5px solid var(--sep)}.hit:first-child{border-top:0}.hit .h{display:flex;align-items:center;gap:8px}.hit .h b{font-size:15.5px;flex:1}.hit p{font-size:14px;line-height:1.6;margin-top:4px}.hit .c{font-size:12px;color:var(--lab2);margin-top:4px;line-height:1.5}
+.cp{display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:.5px solid var(--sep);width:100%;text-align:left}.cp:first-child{border-top:0}.cp .a{flex:1;min-width:0}.cp .v{text-align:right;font-size:13px;font-variant-numeric:tabular-nums;line-height:1.35}
+.in{color:var(--ok)}.out{color:var(--high)}
+.txr{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;padding:9px 16px;border-top:.5px solid var(--sep);font-size:13px;align-items:center}.txr:first-child{border-top:0}.txr .d{color:var(--lab2);font-variant-numeric:tabular-nums}.txr .v{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}.txr.ev{background:color-mix(in srgb,var(--mid) 12%,transparent)}
+#gwrap{position:relative;margin:0 16px 10px;background:var(--card);border-radius:14px;overflow:hidden;height:56svh;touch-action:none}#gwrap svg{width:100%;height:100%;display:block}
+.gl{font:700 11px ui-monospace,Menlo,monospace;fill:var(--lab);paint-order:stroke;stroke:var(--card);stroke-width:4px;pointer-events:none}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin:0 18px 10px;font-size:12px;color:var(--lab2)}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.bars{display:flex;align-items:flex-end;gap:1px;height:90px;padding:10px 14px 0}.bars i{flex:1;background:var(--acc);border-radius:2px 2px 0 0;min-height:1px;opacity:.85}
+.axis{display:flex;justify-content:space-between;font-size:11px;color:var(--lab3);padding:4px 14px 10px}
+.rule{padding:13px 16px;border-top:.5px solid var(--sep)}.rule:first-child{border-top:0}.rule .h{display:flex;align-items:center;gap:8px}.rule .h b{flex:1;font-size:15.5px}.rule select{border:0;border-radius:8px;background:var(--fill);padding:5px 8px;font-size:13.5px;font-weight:700}
+.rule p{font-size:13.5px;color:var(--lab2);line-height:1.55;margin-top:4px}.rule .st{display:flex;gap:12px;font-size:12.5px;margin-top:6px;font-variant-numeric:tabular-nums}.rule .st span b{font-weight:800}
+.prm{display:grid;grid-template-columns:1fr 110px;gap:6px 10px;align-items:center;margin-top:8px;font-size:13.5px}.prm input{border:0;border-radius:8px;background:var(--fill);padding:6px 8px;font-size:14px;text-align:right;width:100%}
+.meter{display:flex;gap:10px;margin:0 16px 12px}.meter div{flex:1;background:var(--card);border-radius:14px;padding:12px 14px}.meter b{font-size:26px;font-weight:800;display:block;font-variant-numeric:tabular-nums}.meter small{font-size:12.5px;color:var(--lab2);line-height:1.4;display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;max-height:86svh;overflow:auto;background:var(--card);border-radius:18px 18px 0 0;padding:8px 0 calc(env(safe-area-inset-bottom) + 20px);box-shadow:0 -8px 30px rgba(0,0,0,.2);transform:translateY(105%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s;max-width:880px;margin:0 auto}
+.sheet.on{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.2,1)}.mask{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:49;opacity:0;pointer-events:none;transition:opacity .2s}.mask.on{opacity:1;pointer-events:auto}
+.shtop{position:sticky;top:-8px;z-index:2;background:var(--card);padding:6px 0 2px;margin-top:-8px}.grab{width:36px;height:5px;border-radius:3px;background:var(--fill2);margin:0 auto 4px}.shx{position:absolute;right:12px;top:6px;color:var(--acc);font-weight:700;font-size:16px;padding:4px 6px}
+.sheet h3{font-size:18px;font-weight:800;padding:4px 18px 6px;word-break:break-all}.sheet .sp{padding:0 18px 10px;font-size:14px;color:var(--lab2);line-height:1.55}.sheet .card{background:var(--fill);margin:0 14px 10px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);background:rgba(30,30,30,.92);color:#fff;font-size:14px;font-weight:600;padding:10px 16px;border-radius:12px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}.toast.on{opacity:1}
+.load{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--lab2);padding:30px;font-size:14.5px}.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--fill2);border-top-color:var(--acc);animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+textarea.note{display:block;width:calc(100% - 28px);margin:0 14px 10px;min-height:110px;border:0;border-radius:12px;background:var(--fill);padding:10px 12px;font-size:14.5px;line-height:1.6;outline:none}
+#report{display:none}
+@media print{body *{visibility:hidden}#report,#report *{visibility:visible}#report{display:block;position:absolute;left:0;top:0;width:100%;color:#000;background:#fff;font:11pt/1.55 "PingFang TC",sans-serif;padding:0 8mm}#report h1{font-size:16pt;margin:0 0 6px}#report h2{font-size:12.5pt;margin:14px 0 6px;border-bottom:1px solid #999}#report table{width:100%;border-collapse:collapse;font-size:9pt}#report td,#report th{border:1px solid #bbb;padding:3px 5px;text-align:left;vertical-align:top;word-break:break-all}#report .m{font-family:Menlo,monospace}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav class="tabbar" id="tabbar"></nav>
+<div class="mask" id="mask"></div><div class="sheet" id="sheet"></div><div class="toast" id="toast"></div><div id="report"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="rules.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem('cw_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('cw_'+k,JSON.stringify(v))}catch(e){toast('裝置空間不足，無法儲存')}}};
+const CHEV='<svg class="chev" viewBox="0 0 8 13"><path d="M1 1l5.5 5.5L1 12" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)};
+const {money,short,fmt,SEVN}=CW;const H=3600e3;
+const twd=v=>DB.meta&&DB.meta.fx?'約新台幣 '+(v*DB.meta.fx.twd>=1e8?(v*DB.meta.fx.twd/1e8).toFixed(2)+' 億':v*DB.meta.fx.twd>=1e4?Math.round(v*DB.meta.fx.twd/1e4).toLocaleString()+' 萬':Math.round(v*DB.meta.fx.twd).toLocaleString())+' 元':'';
+const TS=a=>`https://tronscan.org/#/address/${a}`,TT=t=>`https://tronscan.org/#/transaction/${t}`;
+const TABS=[['home','總覽','M3 13h4v8H3zM10 3h4v18h-4zM17 9h4v12h-4z'],['screen','篩查','M10.5 4a6.5 6.5 0 104.1 11.5l4.7 4.7 1.4-1.4-4.7-4.7A6.5 6.5 0 0010.5 4zm0 2a4.5 4.5 0 110 9 4.5 4.5 0 010-9z'],['watch','監看','M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7zm0 11a4 4 0 110-8 4 4 0 010 8zm0-2a2 2 0 100-4 2 2 0 000 4z'],['rules','規則','M4 6h10v2H4zm0 5h16v2H4zm0 5h7v2H4zm13-11h3v4h-3zm-4 10h3v4h-3z']];
+let TAB=LS.get('tab','home'),VIEW=null;
+
+// ---------- 資料 ----------
+const DB={};const LOAD={};
+function load(n){if(DB[n])return Promise.resolve(DB[n]);if(!LOAD[n])LOAD[n]=fetch('data/'+n+'.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(n+' '+r.status);return r.json()}).then(j=>DB[n]=j);return LOAD[n]}
+let BL=null,OF=null,HOP=null;
+async function lists(){if(BL)return;const [b,o,h]=await Promise.all([load('blacklist'),load('ofac'),load('hop1')]);BL=new Map(b.rows.map(r=>[r[0],r]));OF=new Set(o.tron);HOP=h.rows}
+const blOn=a=>{const r=BL&&BL.get(a);return r&&r[1]&&r[2]<r[1]?r[1]:0};
+const flag=a=>({frozenAt:blOn(a),ofac:OF&&OF.has(a),hop:HOP&&HOP[a]});
+const params=()=>Object.assign({},CW.DEF,LS.get('params',{}),{sev:LS.get('sev',{})});
+
+// 地址驗證（Base58Check）
+const B58='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+async function validTron(a){if(!/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(a))return false;let n=0n;for(const c of a)n=n*58n+BigInt(B58.indexOf(c));let h=n.toString(16).padStart(50,'0');const b=new Uint8Array(25);for(let i=0;i<25;i++)b[i]=parseInt(h.slice(i*2,i*2+2),16);
+  if(!crypto.subtle)return true;const d1=await crypto.subtle.digest('SHA-256',b.slice(0,21));const d2=new Uint8Array(await crypto.subtle.digest('SHA-256',d1));return d2.slice(0,4).every((x,i)=>x===b[21+i])}
+
+// TronGrid 即時查詢
+const USDT='TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t';
+async function tg(url,tries=4){for(let i=0;i<tries;i++){try{const r=await fetch(url,{headers:{Accept:'application/json'}});if(r.status===429){await new Promise(z=>setTimeout(z,1500*(i+1)));continue}if(!r.ok)throw new Error('TronGrid '+r.status);return await r.json()}catch(e){if(i===tries-1)throw e;await new Promise(z=>setTimeout(z,1000*(i+1)))}}}
+async function history(a,pages=3,since=0){let out=[],fp=null;for(let p=0;p<pages;p++){let u=`https://api.trongrid.io/v1/accounts/${a}/transactions/trc20?limit=200&contract_address=${USDT}&only_confirmed=true`;if(fp)u+='&fingerprint='+encodeURIComponent(fp);if(since)u+='&min_timestamp='+since;
+  const d=await tg(u);out=out.concat((d.data||[]).filter(x=>x.type==='Transfer'));fp=d.meta&&d.meta.fingerprint;if(!fp)break}
+  return out.map(x=>({ts:x.block_timestamp,dir:x.to===a?1:-1,cp:x.to===a?x.from:x.to,v:+x.value/1e6,tx:x.transaction_id})).filter(x=>x.cp!==a)}
+
+// ---------- 畫面 ----------
+function frame(title,body,o={}){return `<div class="nav">${o.back?`<button class="back" data-back="1"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2L2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>${esc(o.back)}</button>`:'<span class="r"></span>'}<div class="ttl">${o.big?'':esc(title)}</div><span class="r"></span></div>${o.big?`<div class="big">${esc(title)}</div>`:''}${body}`}
+const spinner=t=>`<div class="load"><div class="spin"></div>${esc(t)}</div>`;
+function tabbar(){$('#tabbar').innerHTML=TABS.map(([k,t,d])=>`<button data-tab="${k}" class="${TAB===k&&!VIEW?'on':''}"><svg viewBox="0 0 24 24"><path d="${d}" fill="currentColor"/></svg>${t}</button>`).join('')}
+async function render(){tabbar();const app=$('#app');
+  if(VIEW){app.innerHTML=await VIEWS[VIEW.k](VIEW);after();return}
+  app.innerHTML=frame(TABS.find(x=>x[0]===TAB)[1],spinner('載入中'),{big:true});try{app.innerHTML=await PAGES[TAB]()}catch(e){app.innerHTML=frame('錯誤',`<div class="empty">資料載入失敗：${esc(e.message)}<br>請確認網路後重新整理</div>`,{big:true})}after()}
+function go(v){VIEW=v;STACK.push(v);render();scrollTo(0,0)}const STACK=[];
+function back(){STACK.pop();VIEW=STACK[STACK.length-1]||null;render()}
+let AFTER=[];function after(){const f=AFTER;AFTER=[];f.forEach(fn=>fn())}
+const PAGES={},VIEWS={};
+
+PAGES.home=async()=>{const [m,r]=await Promise.all([load('meta'),load('recent')]);
+  const esc72=r.filter(x=>x.pre.out>0),escSum=esc72.reduce((s,x)=>s+x.pre.out,0);const d=m.days.slice(-90);const mx=Math.max(...d.map(x=>x[1]),1);
+  const age=(Date.now()-m.at)/H;
+  return frame('鏈上監控台',`<div class="sub">監控 TRON 鏈上 USDT 的凍結、制裁與可疑金流。資料全部來自公開區塊鏈與官方名單，雲端每 2 小時更新一次。<br>最後更新 ${fmt(m.at)}${age>6?` <b style="color:var(--mid)">（已 ${Math.round(age)} 小時未更新）</b>`:''}</div>
+  <div class="kpis"><div class="kpi"><b>${m.on.toLocaleString()}</b><small>目前被 Tether 凍結的位址</small></div><div class="kpi"><b>${(m.burnTotal/1e6).toFixed(0)}M</b><small>Tether 已銷毀的凍結 USDT<br>${twd(m.burnTotal)}</small></div>
+  <div class="kpi"><b>${r.length}</b><small>近 ${m.recentDays} 天新凍結的位址</small></div><div class="kpi"><b style="color:var(--high)">${esc72.length}</b><small>凍結前 ${m.preH} 小時內有轉出<br>共 ${money(escSum)}</small></div></div>
+  <div class="card"><div class="pad" style="padding-bottom:0"><b style="font-size:15px">每天新增凍結位址</b><small style="color:var(--lab2);font-size:12.5px;display:block">最近 ${d.length} 天（台灣時間），點長條看數字</small></div><div class="bars">${d.map(([k,v])=>`<i style="height:${Math.max(2,v/mx*100)}%" data-bar="${k}|${v}"></i>`).join('')}</div><div class="axis"><span>${d[0][0].slice(5)}</span><span>${d[d.length-1][0].slice(5)}</span></div></div>
+  <div class="sec"><h2>最近凍結</h2><small>點進去看凍結前錢流到哪</small></div>
+  <div class="seg" id="rf">${[['all','全部'],['esc','凍結前有轉出'],['big','凍結前轉入 ≥ 10 萬']].map(([k,t])=>`<button data-rf="${k}" class="${LS.get('rf','all')===k?'on':''}">${t}</button>`).join('')}</div>
+  <div class="card" id="rlist">${recentList(r)}</div>
+  <div class="src">資料來源：Tether USDT（TRC20）合約的 AddedBlackList／RemovedBlackList／DestroyedBlackFunds 事件（TronGrid 公開 API）；OFAC SDN 制裁名單；匯率 ${esc(m.fx?m.fx.src:'—')}。<br>凍結代表 Tether 將該位址列入黑名單，原因不公開，不等於法院認定犯罪。</div>`,{big:true})};
+function recentList(r){const f=LS.get('rf','all');const L=r.filter(x=>f==='all'||(f==='esc'&&x.pre.out>0)||(f==='big'&&x.pre.in>=1e5)).slice(0,80);
+  return L.map(x=>`<button class="row" data-recent="${x.a}"><span class="t"><b class="mono">${short(x.a)}</b><small>${fmt(x.t)} 凍結・凍結前 ${DB.meta.preH}h 轉入 <span class="in">${money(x.pre.in)}</span>${x.pre.out?`、轉出 <span class="out">${money(x.pre.out)}</span>`:''}${x.cp.some(c=>c[4])?'・<b style="color:var(--high)">有往來對象也被凍結</b>':''}</small></span>${CHEV}</button>`).join('')||'<div class="empty">沒有符合的</div>'}
+
+VIEWS.recent=async v=>{await lists();const r=(await load('recent')).find(x=>x.a===v.a);const txm=await load('recent_tx');const txs=(txm[v.a]||[]).map(([ts,fr,to,val,tx])=>({ts,dir:to===v.a?1:-1,cp:to===v.a?fr:to,v:val,tx}));
+  const m=DB.meta;const pre=txs.filter(x=>x.ts>=r.t-m.preH*H);
+  return frame('凍結位址',`<div class="pad" style="padding:4px 18px 10px"><div class="mono" style="word-break:break-all;font-size:14.5px;font-weight:700">${r.a}</div><div style="color:var(--lab2);font-size:13.5px;margin-top:4px">${fmt(r.t)} 被 Tether 凍結・<a href="${TT(r.tx)}" target="_blank" rel="noopener">凍結交易</a>・<a href="${TS(r.a)}" target="_blank" rel="noopener">Tronscan</a>${r.burn?`・<b>已銷毀 ${money(r.burn)}</b>`:''}</div></div>
+  <div class="kpis"><div class="kpi"><b class="in">${money(r.pre.in)}</b><small>凍結前 ${m.preH} 小時轉入</small></div><div class="kpi"><b class="out">${money(r.pre.out)}</b><small>凍結前 ${m.preH} 小時轉出${r.pre.out?'（凍結前逃走的錢）':''}</small></div></div>
+  <div class="btns"><button class="btn sm" data-screen="${r.a}">完整篩查＋金流圖</button><button class="btn s2 sm" data-watch="${r.a}">加入監看</button></div>
+  <div class="sec"><h2>主要往來對象</h2><small>凍結前最近 ${r.n} 筆</small></div><div class="card">${r.cp.map(([c,o,i,n,fz,of])=>`<button class="cp" data-screen="${c}"><span class="a"><span class="mono">${short(c)}</span> ${fz?'<span class="tag t-high">已凍結</span>':''}${of?'<span class="tag t-ofac">OFAC</span>':''}<br><small style="color:var(--lab2);font-size:12px">${n} 筆</small></span><span class="v">${o?`<span class="out">轉出 ${money(o)}</span><br>`:''}${i?`<span class="in">轉入 ${money(i)}</span>`:''}</span>${CHEV}</button>`).join('')}</div>
+  <div class="sec"><h2>凍結前 ${m.preH} 小時明細</h2><small>${pre.length} 筆</small></div><div class="card">${txRows(pre)||'<div class="empty">這段時間沒有轉帳</div>'}</div>
+  <div class="src">只抓凍結前最近 200 筆 USDT 轉帳，畫面顯示前 60 筆；更早的往來請用「完整篩查」。</div>`,{back:'返回'})};
+function txRows(T,ev){ev=new Set(ev||[]);return T.slice().sort((a,b)=>b.ts-a.ts).map(x=>`<a class="txr ${ev.has(x.i)?'ev':''}" href="${x.tx?TT(x.tx):'#'}" target="_blank" rel="noopener"><span class="d">${fmt(x.ts).slice(2)}</span><span class="mono">${x.dir>0?'← ':'→ '}${short(x.cp)}</span><span class="v ${x.dir>0?'in':'out'}">${x.dir>0?'+':'−'}${money(x.v)}</span></a>`).join('')}
+
+// ---------- 篩查 ----------
+PAGES.screen=async()=>{const h=LS.get('hist',[]);return frame('篩查',`<div class="sub">輸入 TRON 位址（T 開頭 34 碼），即時抓它最近 600 筆 USDT 轉帳，比對凍結名單、OFAC 制裁名單，跑 ${CW.RULES.length} 條監控規則，畫出金流圖。</div>
+  <form class="search" id="sf"><input id="sa" placeholder="T 開頭的 TRON 位址" autocomplete="off" autocapitalize="off" spellcheck="false"><button>篩查</button></form>
+  ${h.length?`<div class="sec"><h2>最近篩查</h2></div><div class="card">${h.map(x=>`<button class="row" data-screen="${x.a}"><span class="t"><b class="mono">${short(x.a)}</b><small>${fmt(x.at)}・<span class="tag t-${x.level}">${x.level==='none'?'未命中':SEVN[x.level]}</span> ${x.score} 分</small></span>${CHEV}</button>`).join('')}</div>`:''}
+  <div class="sec"><h2>範例</h2><small>真實位址</small></div><div class="card">${(await load('recent')).filter(x=>x.pre.out>0).slice(0,3).map(x=>`<button class="row" data-screen="${x.a}"><span class="t"><b class="mono">${short(x.a)}</b><small>${fmt(x.t)} 被凍結，凍結前轉出 ${money(x.pre.out)}</small></span>${CHEV}</button>`).join('')}</div>
+  <div class="src">查詢直接從你的裝置連到 TronGrid（TRON 官方公開節點），本網站不記錄你查了什麼。</div>`,{big:true})};
+const SCREEN={};
+VIEWS.screen=async v=>{const a=v.a;AFTER.push(()=>runScreen(a));return frame('篩查結果',`<div class="pad" style="padding:4px 18px 10px"><div class="mono" style="word-break:break-all;font-size:14.5px;font-weight:700">${a}</div><div style="font-size:13.5px;margin-top:4px"><a href="${TS(a)}" target="_blank" rel="noopener">在 Tronscan 打開</a></div></div><div id="sres">${spinner('向 TronGrid 抓轉帳紀錄…')}</div>`,{back:'返回'})};
+async function runScreen(a){const box=$('#sres');try{await lists();let T=SCREEN[a];if(!T){T=await history(a,3);SCREEN[a]=T}
+  const res=CW.evaluate(T,params(),{self:{frozen:blOn(a),ofac:OF.has(a)},flag});SCREEN[a+'#r']=res;
+  const h=LS.get('hist',[]).filter(x=>x.a!==a);h.unshift({a,at:Date.now(),level:res.level,score:res.score});LS.set('hist',h.slice(0,15));
+  if(!$('#sres'))return;box.innerHTML=screenHTML(a,res);drawFlow(a,res)}catch(e){if(box)box.innerHTML=`<div class="empty">查詢失敗：${esc(e.message)}<br>TronGrid 可能暫時限流，請過幾秒再試<br><br><button class="btn sm" data-rescreen="${a}">重試</button></div>`}}
+function screenHTML(a,res){const T=res.txs;const tin=T.filter(x=>x.dir>0).reduce((s,x)=>s+x.v,0),tout=T.filter(x=>x.dir<0).reduce((s,x)=>s+x.v,0);
+  const col={crit:'var(--crit)',high:'var(--high)',mid:'var(--mid)',low:'var(--low)',none:'var(--ok)'}[res.level];
+  const cps={};T.forEach(x=>{const c=cps[x.cp]=cps[x.cp]||{a:x.cp,i:0,o:0,n:0};c[x.dir>0?'i':'o']+=x.v;c.n++});const top=Object.values(cps).sort((p,q)=>(q.i+q.o)-(p.i+p.o));
+  const c=LS.get('cases',{})[a];
+  return `<div class="risk" style="background:${col}"><b>${res.level==='none'?'沒有命中規則':'風險：'+SEVN[res.level]}・${res.score} 分</b><small>${T.length} 筆 USDT 轉帳${T.length?`（${fmt(T[0].ts).slice(0,10)} 起）`:''}・轉入 ${money(tin)}・轉出 ${money(tout)}${T.length>=600?'<br>只看最近 600 筆':''}</small></div>
+  <div class="btns"><button class="btn sm" data-case="${a}">${c?'案件：'+esc(c.status):'建立案件'}</button><button class="btn s2 sm" data-watch="${a}">${LS.get('watch',{})[a]?'已在監看':'加入監看'}</button></div>
+  ${res.hits.length?`<div class="sec"><h2>命中規則</h2><small>點規則看是哪幾筆</small></div><div class="card">${res.hits.map((h,k)=>`<button class="hit" style="width:100%;text-align:left" data-hit="${k}"><div class="h"><span class="tag t-${h.sev}">${SEVN[h.sev]}</span><b>${esc(h.id)}・${esc(h.name)}</b>${CHEV}</div><p>${esc(h.detail)}</p><div class="c">依據：${esc(h.cite)}</div></button>`).join('')}</div>`:''}
+  <div class="sec"><h2>金流圖</h2><small>前 ${Math.min(24,top.length)} 大對象</small></div><div id="gwrap"></div>
+  <div class="legend"><span><i style="background:var(--acc)"></i>本位址</span><span><i style="background:var(--high)"></i>已凍結</span><span><i style="background:#3a3a3c"></i>OFAC</span><span><i style="background:var(--mid)"></i>一跳曝險</span><span><i style="background:var(--low)"></i>其他</span><span>線粗＝金額</span></div>
+  <div class="sec"><h2>往來對象</h2><small>${top.length} 個</small></div><div class="card">${top.slice(0,40).map(c=>cpRow(c)).join('')}</div>
+  <div class="sec"><h2>轉帳明細</h2><small>最近 ${Math.min(100,T.length)} 筆</small></div><div class="card">${txRows(T.slice(-100))||'<div class="empty">沒有 USDT 轉帳</div>'}</div>
+  <div class="src">規則說明與參數在「規則」分頁，可以自己調整。這是可疑態樣的篩查結果，不是犯罪認定；需要人工審查並結合客戶資料判斷。</div>`}
+function cpRow(c){const f=flag(c.a);return `<button class="cp" data-cpinfo="${c.a}"><span class="a"><span class="mono">${short(c.a)}</span> ${f.frozenAt?'<span class="tag t-high">已凍結</span>':''}${f.ofac?'<span class="tag t-ofac">OFAC</span>':''}${f.hop&&f.hop[0]>=params().hopN?`<span class="tag t-hop">接觸 ${f.hop[0]} 個凍結</span>`:''}<br><small style="color:var(--lab2);font-size:12px">${c.n} 筆</small></span><span class="v">${c.o?`<span class="out">轉出 ${money(c.o)}</span><br>`:''}${c.i?`<span class="in">轉入 ${money(c.i)}</span>`:''}</span>${CHEV}</button>`}
+function drawFlow(a,res){const w=$('#gwrap');if(!w)return;const W=w.clientWidth,Hh=w.clientHeight;const T=res.txs;
+  const cps={};T.forEach(x=>{const c=cps[x.cp]=cps[x.cp]||{id:x.cp,i:0,o:0};c[x.dir>0?'i':'o']+=x.v});const top=Object.values(cps).sort((p,q)=>(q.i+q.o)-(p.i+p.o)).slice(0,24);
+  if(!top.length){w.innerHTML='<div class="empty">沒有往來</div>';return}
+  const N=[{id:a,me:1,fx:W/2,fy:Hh/2},...top.map(c=>({...c}))];const L=[];top.forEach(c=>{if(c.i)L.push({source:c.id,target:a,v:c.i,d:1});if(c.o)L.push({source:a,target:c.id,v:c.o,d:-1})});
+  const mx=Math.max(...L.map(l=>l.v));const wd=v=>1.2+5*Math.sqrt(v/mx);
+  const col=n=>{if(n.me)return 'var(--acc)';const f=flag(n.id);return f.ofac?'#3a3a3c':f.frozenAt?'var(--high)':f.hop&&f.hop[0]>=params().hopN?'var(--mid)':'var(--low)'};
+  const sim=d3.forceSimulation(N).force('l',d3.forceLink(L).id(d=>d.id).distance(Math.min(W,Hh)*.36).strength(.7)).force('c',d3.forceManyBody().strength(-260)).force('col',d3.forceCollide(22)).stop();for(let i=0;i<260;i++)sim.tick();
+  const svg=d3.select(w).append('svg').attr('viewBox',[0,0,W,Hh]);const g=svg.append('g');
+  svg.append('defs').selectAll('marker').data(['in','out']).join('marker').attr('id',d=>'m'+d).attr('viewBox','0 0 10 10').attr('refX',10).attr('refY',5).attr('markerWidth',5).attr('markerHeight',5).attr('orient','auto').append('path').attr('d','M0 0L10 5L0 10z').attr('fill',d=>d==='in'?'var(--ok)':'var(--high)');
+  const off=l=>{const s=l.source,t=l.target;const dx=t.x-s.x,dy=t.y-s.y,dd=Math.hypot(dx,dy)||1;const k=(l.d>0?1:-1)*10;const r=l.target.me?16:11;return `M${s.x},${s.y}Q${(s.x+t.x)/2-dy/dd*k},${(s.y+t.y)/2+dx/dd*k} ${t.x-dx/dd*r},${t.y-dy/dd*r}`};
+  g.append('g').selectAll('path').data(L).join('path').attr('d',off).attr('fill','none').attr('stroke',l=>l.d>0?'var(--ok)':'var(--high)').attr('stroke-width',l=>wd(l.v)).attr('opacity',.7).attr('marker-end',l=>`url(#m${l.d>0?'in':'out'})`);
+  const G=g.append('g').selectAll('g').data(N).join('g').attr('transform',n=>`translate(${n.x},${n.y})`).style('cursor','pointer').on('click',(e,n)=>{if(!n.me)cpInfo(n.id)});
+  G.append('circle').attr('r',n=>n.me?16:10).attr('fill',col).attr('stroke','var(--card)').attr('stroke-width',2.5);
+  G.append('text').attr('class','gl').attr('text-anchor','middle').attr('dy',n=>n.me?30:22).text(n=>n.id.slice(0,5)+'…');
+  const z=d3.zoom().scaleExtent([.4,4]).on('zoom',e=>g.attr('transform',e.transform));svg.call(z);
+  const xs=N.map(n=>n.x),ys=N.map(n=>n.y);const x0=Math.min(...xs)-40,x1=Math.max(...xs)+40,y0=Math.min(...ys)-30,y1=Math.max(...ys)+40;const k=Math.min(1.6,W/(x1-x0),Hh/(y1-y0));svg.call(z.transform,d3.zoomIdentity.translate(W/2-k*(x0+x1)/2,Hh/2-k*(y0+y1)/2).scale(k))}
+
+// ---------- 抽屜 ----------
+function sheet(h){$('#sheet').innerHTML='<div class="shtop"><div class="grab"></div><button class="shx" data-close="1">完成</button></div>'+h;$('#sheet').classList.add('on');$('#mask').classList.add('on');$('#sheet').scrollTop=0}
+function closeSheet(){$('#sheet').classList.remove('on');$('#mask').classList.remove('on')}$('#mask').onclick=closeSheet;
+function cpInfo(c){const a=VIEW&&VIEW.a;const res=SCREEN[a+'#r'];const T=res?res.txs.filter(x=>x.cp===c):[];const f=flag(c);const bl=BL.get(c);
+  sheet(`<h3 class="mono">${c}</h3><div class="sp">${f.frozenAt?`<span class="tag t-high">${fmt(f.frozenAt)} 被 Tether 凍結</span> `:''}${bl&&bl[2]?`（${fmt(bl[2])} 已解除）`:''}${f.ofac?'<span class="tag t-ofac">OFAC 制裁名單</span> ':''}${f.hop?`曾與 ${f.hop[0]} 個凍結位址往來（從凍結位址收 ${money(f.hop[1])}、轉給凍結位址 ${money(f.hop[2])}）`:''}${!f.frozenAt&&!f.ofac&&!f.hop?'不在凍結名單、OFAC 名單上，也沒有出現在近期凍結位址的往來紀錄中。':''}</div>
+  <div class="btns" style="margin:0 14px 10px"><button class="btn sm" data-screen="${c}">篩查這個位址</button><a class="btn s2 sm" style="background:var(--fill)" href="${TS(c)}" target="_blank" rel="noopener">Tronscan</a></div>
+  ${T.length?`<div class="sec" style="padding-top:4px"><h2 style="font-size:16px">與 ${short(a)} 的往來</h2><small>${T.length} 筆</small></div><div class="card">${txRows(T)}</div>`:''}`)}
+function hitInfo(k){const a=VIEW.a;const res=SCREEN[a+'#r'];const h=res.hits[k];const T=res.txs.filter(x=>h.ev.includes(x.i));const r=CW.RULES.find(x=>x.id===h.id);const P=params();
+  sheet(`<h3>${esc(h.id)}・${esc(h.name)}</h3><div class="sp"><span class="tag t-${h.sev}">${SEVN[h.sev]}</span> ${esc(h.detail)}<br><br><b>判斷方式：</b>${esc(r.why)}${r.params.length?'<br><b>目前參數：</b>'+r.params.map(p=>`${CW.PN[p]} ${P[p]}`).join('、'):''}<br><b>依據：</b>${esc(h.cite)}</div>
+  ${T.length?`<div class="sec" style="padding-top:4px"><h2 style="font-size:16px">相關轉帳</h2><small>${T.length} 筆，點了開 Tronscan 查原始交易</small></div><div class="card">${txRows(T.slice(-80))}</div>`:''}`)}
+function caseSheet(a){const cs=LS.get('cases',{});const c=cs[a]||{status:'新案',notes:'',at:Date.now()};const res=SCREEN[a+'#r'];
+  sheet(`<h3>案件</h3><div class="sp mono" style="word-break:break-all">${a}</div><div class="seg" style="margin:0 14px 10px">${['新案','審查中','擬申報','結案'].map(s=>`<button data-cst="${s}" class="${c.status===s?'on':''}">${s}</button>`).join('')}</div>
+  <div class="sp" style="padding-bottom:4px"><b>審查意見</b>（客戶背景、交易目的、是否合理、結論）</div><textarea class="note" id="cnote" placeholder="例：客戶自稱為OTC商，但無法提供交易對象資料；與2個已凍結位址往來，擬依第12條申報。">${esc(c.notes)}</textarea>
+  <button class="btn sm" data-savecase="${a}">儲存</button>${res?`<button class="btn s2 sm" style="background:var(--fill)" data-report="${a}">產生審查報告（可存 PDF）</button>`:''}
+  <div class="sp">台灣規定：經檢視屬疑似洗錢交易者，不論金額多寡都應向法務部調查局申報，核定後申報期限不得逾 2 個營業日（《提供虛擬資產服務之事業或人員防制洗錢及打擊資恐辦法》第 12 條第 2 項）。</div>`);
+  $('#sheet').dataset.cst=c.status}
+function report(a){const res=SCREEN[a+'#r'];const c=LS.get('cases',{})[a]||{};const T=res.txs;const P=params();
+  const cps={};T.forEach(x=>{const q=cps[x.cp]=cps[x.cp]||{a:x.cp,i:0,o:0,n:0};q[x.dir>0?'i':'o']+=x.v;q.n++});const top=Object.values(cps).sort((p,q)=>(q.i+q.o)-(p.i+p.o)).slice(0,20);
+  const evs=new Set(res.hits.flatMap(h=>h.ev));
+  $('#report').innerHTML=`<h1>鏈上交易審查報告</h1><div>審查對象：<span class="m">${a}</span>（TRON）<br>產製時間：${fmt(Date.now())}（台灣時間）　案件狀態：${esc(c.status||'未建案')}<br>資料範圍：該位址最近 ${T.length} 筆 USDT（TRC20）轉帳${T.length?`，${fmt(T[0].ts)} 至 ${fmt(T[T.length-1].ts)}`:''}</div>
+  <h2>一、結果摘要</h2><div>風險等級：<b>${res.level==='none'?'未命中':SEVN[res.level]}</b>（${res.score} 分）。命中 ${res.hits.length} 條規則。</div>
+  <h2>二、命中規則與依據</h2><table><tr><th>規則</th><th>等級</th><th>事實</th><th>依據</th></tr>${res.hits.map(h=>`<tr><td>${h.id} ${esc(h.name)}</td><td>${SEVN[h.sev]}</td><td>${esc(h.detail)}</td><td>${esc(h.cite)}</td></tr>`).join('')||'<tr><td colspan=4>無</td></tr>'}</table>
+  <h2>三、主要往來對象</h2><table><tr><th>位址</th><th>筆數</th><th>轉入</th><th>轉出</th><th>名單狀態</th></tr>${top.map(q=>{const f=flag(q.a);return `<tr><td class="m">${q.a}</td><td>${q.n}</td><td>${q.i?money(q.i):''}</td><td>${q.o?money(q.o):''}</td><td>${[f.frozenAt?'Tether 凍結（'+fmt(f.frozenAt).slice(0,10)+'）':'',f.ofac?'OFAC':'',f.hop?'接觸 '+f.hop[0]+' 個凍結位址':''].filter(Boolean).join('、')}</td></tr>`}).join('')}</table>
+  <h2>四、規則相關交易</h2><table><tr><th>時間</th><th>方向</th><th>對象</th><th>金額</th><th>交易雜湊</th></tr>${T.filter(x=>evs.has(x.i)).slice(-60).map(x=>`<tr><td>${fmt(x.ts)}</td><td>${x.dir>0?'轉入':'轉出'}</td><td class="m">${x.cp}</td><td>${money(x.v)}</td><td class="m">${x.tx}</td></tr>`).join('')}</table>
+  <h2>五、審查意見</h2><div style="white-space:pre-wrap">${esc(c.notes||'（未填）')}</div>
+  <h2>六、資料來源與限制</h2><div>轉帳紀錄：TronGrid 公開 API。凍結名單：Tether USDT 合約 AddedBlackList／RemovedBlackList 事件。制裁名單：OFAC SDN（${esc(DB.ofac?DB.ofac.src:'')}）。參數：${Object.keys(CW.PN).map(k=>CW.PN[k]+' '+P[k]).join('；')}。<br>本報告為可疑態樣篩查結果，非犯罪認定；鏈上資料無法得知位址的實際使用人，須結合客戶資料由審查人員判斷。</div>`;
+  setTimeout(()=>window.print(),100)}
+
+// ---------- 監看 ----------
+PAGES.watch=async()=>{const w=LS.get('watch',{}),cs=LS.get('cases',{}),al=LS.get('alerts',[]);const ws=Object.entries(w);
+  return frame('監看',`<div class="sub">加入監看的位址，每次打開這頁都會檢查有沒有新的轉帳、新命中的規則、或被凍結。</div>
+  ${ws.length?`<button class="btn sm" data-act="check">立即檢查 ${ws.length} 個位址</button>`:''}
+  <div id="wstat"></div>
+  ${al.length?`<div class="sec"><h2>警示</h2><small>${al.filter(x=>!x.read).length} 則未讀</small></div><div class="card">${al.slice(0,30).map((x,i)=>`<button class="row" data-alert="${i}"><span class="t"><b style="${x.read?'':'color:var(--high)'}">${esc(x.title)}</b><small class="mono">${short(x.a)}・${fmt(x.at)}</small><small>${esc(x.detail)}</small></span>${CHEV}</button>`).join('')}</div>`:''}
+  <div class="sec"><h2>監看清單</h2><small>${ws.length} 個</small></div><div class="card">${ws.map(([a,x])=>`<button class="row" data-screen="${a}"><span class="t"><b class="mono">${short(a)}</b><small>${x.label?esc(x.label)+'・':''}上次檢查 ${x.checked?fmt(x.checked):'—'}・${x.n||0} 筆${x.frozen?'・<b style="color:var(--high)">已凍結</b>':''}</small></span>${CHEV}</button>`).join('')||'<div class="empty">還沒有。篩查結果頁按「加入監看」。</div>'}</div>
+  <div class="sec"><h2>案件</h2><small>${Object.keys(cs).length} 件</small></div><div class="card">${Object.entries(cs).sort((p,q)=>q[1].at-p[1].at).map(([a,c])=>`<button class="row" data-screen="${a}"><span class="t"><b class="mono">${short(a)}</b><small>${esc(c.status)}・${fmt(c.at)}${c.notes?'・'+esc(c.notes.slice(0,30)):''}</small></span>${CHEV}</button>`).join('')||'<div class="empty">還沒有案件</div>'}</div>
+  <div class="src">監看清單與案件只存在這台裝置。</div>`,{big:true})};
+async function checkWatch(){const w=LS.get('watch',{});const ks=Object.keys(w);if(!ks.length)return;await lists();const st=$('#wstat');let al=LS.get('alerts',[]),k=0,newA=0;
+  for(const a of ks){k++;if(st)st.innerHTML=spinner(`檢查 ${k}/${ks.length}：${short(a)}`);const x=w[a];
+    try{const T=await history(a,1);const res=CW.evaluate(T,params(),{self:{frozen:blOn(a),ofac:OF.has(a)},flag});SCREEN[a]=null;
+      const last=x.last||0;const nw=T.filter(t=>t.ts>last);const prevHits=new Set(x.hits||[]);const newHits=res.hits.filter(h=>!prevHits.has(h.id));
+      if(x.checked){if(blOn(a)&&!x.frozen){al.unshift({a,at:Date.now(),title:'被 Tether 凍結',detail:fmt(blOn(a))+' 凍結'});newA++}
+        if(nw.length){const s=nw.reduce((p,t)=>p+t.v*t.dir,0);al.unshift({a,at:Date.now(),title:`${nw.length} 筆新轉帳`,detail:`淨${s>=0?'流入':'流出'} ${money(Math.abs(s))}`});newA++}
+        for(const h of newHits){al.unshift({a,at:Date.now(),title:`新命中 ${h.id} ${h.name}`,detail:h.detail});newA++}}
+      Object.assign(x,{checked:Date.now(),last:T.length?Math.max(...T.map(t=>t.ts)):last,n:T.length,hits:res.hits.map(h=>h.id),frozen:!!blOn(a)})}catch(e){if(st)st.innerHTML=`<div class="empty">${short(a)} 檢查失敗：${esc(e.message)}</div>`}
+    await new Promise(z=>setTimeout(z,400))}
+  LS.set('watch',w);LS.set('alerts',al.slice(0,100));toast(newA?`${newA} 則新警示`:'沒有新動靜');if(TAB==='watch'&&!VIEW)render()}
+
+// ---------- 規則 ----------
+PAGES.rules=async()=>{const P=params();const sev=LS.get('sev',{});AFTER.push(runBT);
+  return frame('規則',`<div class="sub">每條規則的嚴重度與參數都可以調整。台灣規定交易監控要有「監控態樣、參數設定、金額門檻」（虛擬資產防制洗錢辦法第 12 條）；金管會金檢也曾指出業者門檻都是固定值、沒有反映風險差異。下面用真實資料回測，看調整後的效果。</div>
+  <div id="bt">${spinner('用真實資料回測中…')}</div>
+  <div class="card">${CW.RULES.map(r=>`<div class="rule"><div class="h"><b>${r.id}・${esc(r.name)}</b><select data-sev="${r.id}">${['crit','high','mid','low','off'].map(s=>`<option value="${s}" ${(sev[r.id]||r.sev)===s?'selected':''}>${s==='off'?'停用':SEVN[s]}</option>`).join('')}</select></div><p>${esc(r.why)}<br><span style="font-size:12px">依據：${esc(r.cite)}</span></p>
+    ${r.params.length?`<div class="prm">${r.params.map(p=>`<label for="p_${p}">${esc(CW.PN[p])}</label><input id="p_${p}" data-prm="${p}" type="number" inputmode="decimal" step="any" value="${P[p]}">`).join('')}</div>`:''}<div class="st" id="st_${r.id}"></div></div>`).join('')}</div>
+  <button class="btn s2 sm" data-act="resetrules">恢復預設值</button>
+  <div class="sec"><h2>這套系統的限制</h2></div><div class="card pad" style="font-size:14px;line-height:1.7">① 只看 TRON 鏈上的 USDT，其他鏈、其他幣還沒接。<br>② 鏈上看不到位址是誰；交易所、支付商的位址沒有免費的標籤資料，所以「一跳曝險」會把交易所熱錢包也算進去。<br>③ Tether 凍結的原因不公開，不等於犯罪；回測的「凍結組」只是最接近可疑的公開標記。<br>④ 對照組是隨機抽的活躍位址，其中也可能有可疑位址；樣本 150 個，數字有誤差。<br>⑤ 不能取代 Chainalysis、TRM 等商用工具的多跳曝險評分。</div>
+  <div class="src">回測資料：近 ${DB.meta?DB.meta.recentDays:30} 天被凍結的位址，取凍結前最近 200 筆轉帳；只把「評估當下已被凍結」的對象算成已知凍結，避免偷看答案。對照組每 7 天重抽。</div>`,{big:true})};
+let btT=null;async function runBT(){const box=$('#bt');if(!box)return;const bt=await load('bt');await load('meta');clearTimeout(btT);btT=setTimeout(()=>{const P=params();const r=CW.backtest(bt,Object.assign({alertAt:'high'},P));
+  const rec=r.tp/(r.tp+r.fn),fpr=r.fp/(r.fp+r.tn);if(!$('#bt'))return;
+  $('#bt').innerHTML=`<div class="meter"><div><b style="color:var(--ok)">${(rec*100).toFixed(0)}%</b><small>之後被凍結的 ${bt.n1} 個位址中，凍結前就會發出「高」以上警示的比例</small></div><div><b style="color:var(--high)">${(fpr*100).toFixed(0)}%</b><small>隨機 ${bt.n0} 個沒被凍結的活躍位址中，也被發警示的比例（誤報）</small></div></div>`;
+  for(const [id,v] of Object.entries(r.byRule)){const e=$('#st_'+id);if(e)e.innerHTML=`<span>凍結組命中 <b style="color:var(--ok)">${(v.p/bt.n1*100).toFixed(0)}%</b></span><span>對照組命中 <b style="color:var(--high)">${(v.n/bt.n0*100).toFixed(0)}%</b></span>${v.n/bt.n0>v.p/bt.n1&&v.n>3?'<span style="color:var(--mid);font-weight:700">誤報比命中多</span>':''}`}},60)}
+
+// ---------- 事件 ----------
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-bar]');if(!t)return;const d=t.dataset;
+  if(d.close){closeSheet();return}
+  if(d.tab){VIEW=null;STACK.length=0;TAB=d.tab;LS.set('tab',TAB);render();scrollTo(0,0);if(TAB==='watch')setTimeout(checkWatch,300);return}
+  if(d.back){back();return}
+  if(d.bar){const [k,v]=d.bar.split('|');toast(`${k}：${v} 個位址被凍結`);return}
+  if(d.rf){LS.set('rf',d.rf);$$('#rf button').forEach(b=>b.classList.toggle('on',b===t));$('#rlist').innerHTML=recentList(DB.recent);return}
+  if(d.recent){go({k:'recent',a:d.recent});return}
+  if(d.screen){closeSheet();go({k:'screen',a:d.screen});return}
+  if(d.rescreen){delete SCREEN[d.rescreen];render();return}
+  if(d.cpinfo){cpInfo(d.cpinfo);return}
+  if(d.hit!=null){hitInfo(+d.hit);return}
+  if(d.watch){const w=LS.get('watch',{});if(w[d.watch]){toast('已在監看清單');return}w[d.watch]={at:Date.now()};LS.set('watch',w);t.textContent='已在監看';toast('已加入監看，到「監看」分頁會自動檢查');return}
+  if(d.case){caseSheet(d.case);return}
+  if(d.cst){$('#sheet').dataset.cst=d.cst;$$('#sheet [data-cst]').forEach(b=>b.classList.toggle('on',b===t));return}
+  if(d.savecase){const cs=LS.get('cases',{});cs[d.savecase]=Object.assign(cs[d.savecase]||{at:Date.now()},{status:$('#sheet').dataset.cst,notes:$('#cnote').value,upd:Date.now()});LS.set('cases',cs);closeSheet();toast('已儲存');if(VIEW&&VIEW.k==='screen'){const b=$('[data-case]');if(b)b.textContent='案件：'+cs[d.savecase].status}return}
+  if(d.report){const cs=LS.get('cases',{});if(cs[d.report]||$('#cnote')){cs[d.report]=Object.assign(cs[d.report]||{at:Date.now()},{status:$('#sheet').dataset.cst||'新案',notes:$('#cnote')?$('#cnote').value:''});LS.set('cases',cs)}closeSheet();report(d.report);return}
+  if(d.alert!=null){const al=LS.get('alerts',[]);const x=al[+d.alert];x.read=true;LS.set('alerts',al);go({k:'screen',a:x.a});return}
+  if(d.act==='check'){checkWatch();return}
+  if(d.act==='resetrules'){LS.set('params',{});LS.set('sev',{});render();toast('已恢復預設');return}
+});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.sev){const s=LS.get('sev',{});const r=CW.RULES.find(x=>x.id===t.dataset.sev);if(t.value===r.sev)delete s[r.id];else s[r.id]=t.value;LS.set('sev',s);runBT()}
+  if(t.dataset.prm){const p=LS.get('params',{});const v=parseFloat(t.value);if(isFinite(v)&&v>0){p[t.dataset.prm]=v;LS.set('params',p);runBT()}else toast('請輸入大於 0 的數字')}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='sf')return;e.preventDefault();const a=$('#sa').value.trim();if(!a)return;
+  if(/^0x[0-9a-fA-F]{40}$/.test(a)){toast('這是以太坊位址，目前只支援 TRON（T 開頭）');return}
+  if(!await validTron(a)){toast('不是有效的 TRON 位址（檢查碼不符）');return}go({k:'screen',a})});
+(async()=>{const m=location.hash.match(/^#a=(T\w{33})$/);if(m){VIEW={k:'screen',a:m[1]};STACK.push(VIEW)}await render();if(TAB==='watch'&&!VIEW)checkWatch()})();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
