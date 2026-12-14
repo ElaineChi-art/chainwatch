@@ -240,11 +240,18 @@ PAGES.rules=async()=>{const P=params();const sev=LS.get('sev',{});AFTER.push(run
   <div class="card">${CW.RULES.map(r=>`<div class="rule"><div class="h"><b>${r.id}・${esc(r.name)}</b><select data-sev="${r.id}">${['crit','high','mid','low','off'].map(s=>`<option value="${s}" ${(sev[r.id]||r.sev)===s?'selected':''}>${s==='off'?'停用':SEVN[s]}</option>`).join('')}</select></div><p>${esc(r.why)}<br><span style="font-size:12px">依據：${esc(r.cite)}</span></p>
     ${r.params.length?`<div class="prm">${r.params.map(p=>`<label for="p_${p}">${esc(CW.PN[p])}</label><input id="p_${p}" data-prm="${p}" type="number" inputmode="decimal" step="any" value="${P[p]}">`).join('')}</div>`:''}<div class="st" id="st_${r.id}"></div></div>`).join('')}</div>
   <button class="btn s2 sm" data-act="resetrules">恢復預設值</button>
-  <div class="sec"><h2>這套系統的限制</h2></div><div class="card pad" style="font-size:14px;line-height:1.7">① 只看 TRON 鏈上的 USDT，其他鏈、其他幣還沒接。<br>② 鏈上看不到位址是誰；交易所、支付商的位址沒有免費的標籤資料，所以「一跳曝險」會把交易所熱錢包也算進去。<br>③ Tether 凍結的原因不公開，不等於犯罪；回測的「凍結組」只是最接近可疑的公開標記。<br>④ 對照組是隨機抽的活躍位址，其中也可能有可疑位址；樣本 150 個，數字有誤差。<br>⑤ 不能取代 Chainalysis、TRM 等商用工具的多跳曝險評分。</div>
+  <div class="sec"><h2>這套系統的限制</h2></div><div class="card pad" style="font-size:14px;line-height:1.7">① 只看 TRON 鏈上的 USDT，其他鏈、其他幣還沒接。<br>② 鏈上看不到位址是誰；交易所、支付商的位址沒有免費的標籤資料，所以「一跳曝險」會把交易所熱錢包也算進去。<br>③ Tether 凍結的原因不公開，不等於犯罪；回測的「凍結組」只是最接近可疑的公開標記。<br>④ 對照組是隨機抽的活躍位址，其中也可能有可疑位址；樣本 150 個，分類後每類只有幾十個，數字有誤差。<br>⑤ 不能取代 Chainalysis、TRM 等商用工具的多跳曝險評分。</div>
   <div class="src">回測資料：近 ${DB.meta?DB.meta.recentDays:30} 天被凍結的位址，取凍結前最近 200 筆轉帳；只把「評估當下已被凍結」的對象算成已知凍結，避免偷看答案。對照組每 7 天重抽。</div>`,{big:true})};
 let btT=null;async function runBT(){const box=$('#bt');if(!box)return;const bt=await load('bt');await load('meta');clearTimeout(btT);btT=setTimeout(()=>{const P=params();const r=CW.backtest(bt,Object.assign({alertAt:'high'},P));
   const rec=r.tp/(r.tp+r.fn),fpr=r.fp/(r.fp+r.tn);if(!$('#bt'))return;
-  $('#bt').innerHTML=`<div class="meter"><div><b style="color:var(--ok)">${(rec*100).toFixed(0)}%</b><small>之後被凍結的 ${bt.n1} 個位址中，凍結前就會發出「高」以上警示的比例</small></div><div><b style="color:var(--high)">${(fpr*100).toFixed(0)}%</b><small>隨機 ${bt.n0} 個沒被凍結的活躍位址中，也被發警示的比例（誤報）</small></div></div>`;
+  /* 對照組分三類：交易所型（很多筆、集中在 2 天內）、小額（中位數 <100 USDT）、一般中大額用戶（其餘）。交易所真正的客戶多半是第三類，所以誤報以它為準 */
+  const med=a=>{const v=a.map(x=>x[3]).sort((x,y)=>x-y);return v.length?v[v.length>>1]:0},span=a=>a.length?(Math.max(...a.map(x=>x[0]))-Math.min(...a.map(x=>x[0])))/864e2:0;
+  const kind=rw=>{const t=rw[3];if(t.length>=150&&span(t)<2)return 'hot';return med(t)<100?'small':'mid'};
+  const ctl=bt.rows.filter(rw=>!rw[0]),SG=[['mid','一般中大額用戶（每筆中位數 ≥100 USDT）'],['big','　其中每筆中位數 ≥1,000 USDT'],['small','小額用戶（每筆中位數 <100 USDT）'],['hot','交易所型錢包（2 天內 150 筆以上）']];
+  const segR=k=>{const rows=ctl.filter(rw=>k==='big'?kind(rw)==='mid'&&med(rw[3])>=1000:kind(rw)===k);const x=CW.backtest({rows},Object.assign({alertAt:'high'},P));return [rows.length,rows.length?x.fp/rows.length:0]};
+  const sg=Object.fromEntries(SG.map(([k])=>[k,segR(k)]));
+  $('#bt').innerHTML=`<div class="meter"><div><b style="color:var(--ok)">${(rec*100).toFixed(0)}%</b><small>之後被凍結的 ${bt.n1} 個位址中，凍結前就會發出「高」以上警示的比例</small></div><div><b style="color:var(--high)">${(sg.mid[1]*100).toFixed(0)}%</b><small>一般中大額用戶（${sg.mid[0]} 個沒被凍結的活躍位址）中被誤發警示的比例。這一類最像交易所的真實客戶，所以用它當誤報率</small></div></div>
+  <div class="card pad" style="font-size:13.5px;line-height:1.8"><b>誤報率依用戶類型</b>（隨機 ${bt.n0} 個沒被凍結的活躍位址；全部平均 ${(fpr*100).toFixed(0)}%，但會被好分辨的小額與交易所錢包拉低）<br>${SG.map(([k,n])=>`${n}：<b>${(sg[k][1]*100).toFixed(0)}%</b>（${sg[k][0]} 個）`).join('<br>')}<br><span style="color:var(--lab2)">金額越大誤報越多；樣本少的類別誤差大。</span></div>`;
   for(const [id,v] of Object.entries(r.byRule)){const e=$('#st_'+id);if(e)e.innerHTML=`<span>凍結組命中 <b style="color:var(--ok)">${(v.p/bt.n1*100).toFixed(0)}%</b></span><span>對照組命中 <b style="color:var(--high)">${(v.n/bt.n0*100).toFixed(0)}%</b></span>${v.n/bt.n0>v.p/bt.n1&&v.n>3?'<span style="color:var(--mid);font-weight:700">誤報比命中多</span>':''}`}},60)}
 
 // ---------- 事件 ----------
