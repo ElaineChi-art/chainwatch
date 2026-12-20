@@ -37,7 +37,7 @@ button,input,select{font:inherit;color:inherit}button{background:none;border:0;c
 .seg{display:flex;background:var(--segbg);border-radius:9px;padding:2px;margin:0 16px 12px}
 .seg button{flex:1;padding:7px 0;border-radius:7px;font-size:14px;font-weight:600;color:var(--lab2)}.seg button.on{background:var(--card);color:var(--lab);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;padding:6px 0 calc(env(safe-area-inset-bottom) + 4px);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:.5px solid var(--sep)}
-.tabbar button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10.5px;font-weight:600;color:var(--lab3);min-width:64px}.tabbar button.on{color:var(--acc)}.tabbar svg{width:25px;height:25px}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11.5px;font-weight:600;color:var(--lab3);min-width:64px}.tabbar button.on{color:var(--acc)}.tabbar svg{width:25px;height:25px}
 .empty{color:var(--lab2);text-align:center;padding:28px 20px;font-size:15px}
 .src{color:var(--lab3);font-size:12px;padding:12px 20px 24px;line-height:1.6}
 input.tx{width:100%;border:0;border-radius:10px;background:var(--fill);padding:10px 12px;font-size:15px;outline:none}
@@ -51,7 +51,7 @@ input.tx{width:100%;border:0;border-radius:10px;background:var(--fill);padding:1
 .gl{font:700 11px ui-monospace,Menlo,monospace;fill:var(--lab);paint-order:stroke;stroke:var(--card);stroke-width:4px;pointer-events:none}
 .legend{display:flex;gap:10px;flex-wrap:wrap;margin:0 18px 10px;font-size:12px;color:var(--lab2)}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 .bars{display:flex;align-items:flex-end;gap:1px;height:90px;padding:10px 14px 0}.bars i{flex:1;background:var(--acc);border-radius:2px 2px 0 0;min-height:1px;opacity:.85}
-.axis{display:flex;justify-content:space-between;font-size:11px;color:var(--lab3);padding:4px 14px 10px}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--lab3);padding:4px 14px 10px}
 .rule{padding:13px 16px;border-top:.5px solid var(--sep)}.rule:first-child{border-top:0}.rule .h{display:flex;align-items:center;gap:8px}.rule .h b{flex:1;font-size:15.5px}.rule select{border:0;border-radius:8px;background:var(--fill);padding:5px 8px;font-size:13.5px;font-weight:700}
 .rule p{font-size:13.5px;color:var(--lab2);line-height:1.55;margin-top:4px}.rule .st{display:flex;gap:12px;font-size:12.5px;margin-top:6px;font-variant-numeric:tabular-nums}.rule .st span b{font-weight:800}
 .prm{display:grid;grid-template-columns:1fr 110px;gap:6px 10px;align-items:center;margin-top:8px;font-size:13.5px}.prm input{border:0;border-radius:8px;background:var(--fill);padding:6px 8px;font-size:14px;text-align:right;width:100%}
@@ -79,7 +79,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('cw_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('cw_'+k,JSON.stringify(v))}catch(e){toast('裝置空間不足，無法儲存')}}};
 const CHEV='<svg class="chev" viewBox="0 0 8 13"><path d="M1 1l5.5 5.5L1 12" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
-const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),Math.max(2400,t.length*110))};
 const {money,short,fmt,SEVN}=CW;const H=3600e3;
 const twd=v=>DB.meta&&DB.meta.fx?'約新台幣 '+(v*DB.meta.fx.twd>=1e8?(v*DB.meta.fx.twd/1e8).toFixed(2)+' 億':v*DB.meta.fx.twd>=1e4?Math.round(v*DB.meta.fx.twd/1e4).toLocaleString()+' 萬':Math.round(v*DB.meta.fx.twd).toLocaleString())+' 元':'';
 const TS=a=>`https://tronscan.org/#/address/${a}`,TT=t=>`https://tronscan.org/#/transaction/${t}`;
@@ -145,7 +145,7 @@ function txRows(T,ev){ev=new Set(ev||[]);return T.slice().sort((a,b)=>b.ts-a.ts)
 
 // ---------- 篩查 ----------
 PAGES.screen=async()=>{const h=LS.get('hist',[]);return frame('篩查',`<div class="sub">輸入 TRON 位址（T 開頭 34 碼），即時抓它最近 600 筆 USDT 轉帳，比對凍結名單、OFAC 制裁名單，跑 ${CW.RULES.length} 條監控規則，畫出金流圖。</div>
-  <form class="search" id="sf"><input id="sa" placeholder="T 開頭的 TRON 位址" autocomplete="off" autocapitalize="off" spellcheck="false"><button>篩查</button></form>
+  <form class="search" id="sf"><input id="sa" aria-label="要篩查的 TRON 位址" placeholder="T 開頭的 TRON 位址" autocomplete="off" autocapitalize="off" spellcheck="false"><button>篩查</button></form>
   ${h.length?`<div class="sec"><h2>最近篩查</h2></div><div class="card">${h.map(x=>`<button class="row" data-screen="${x.a}"><span class="t"><b class="mono">${short(x.a)}</b><small>${fmt(x.at)}・<span class="tag t-${x.level}">${x.level==='none'?'未命中':SEVN[x.level]}</span> ${x.score} 分</small></span>${CHEV}</button>`).join('')}</div>`:''}
   <div class="sec"><h2>範例</h2><small>真實位址</small></div><div class="card">${(await load('recent')).filter(x=>x.pre.out>0).slice(0,3).map(x=>`<button class="row" data-screen="${x.a}"><span class="t"><b class="mono">${short(x.a)}</b><small>${fmt(x.t)} 被凍結，凍結前轉出 ${money(x.pre.out)}</small></span>${CHEV}</button>`).join('')}</div>
   <div class="src">查詢直接從你的裝置連到 TronGrid（TRON 官方公開節點），本網站不記錄你查了什麼。</div>`,{big:true})};
@@ -280,7 +280,8 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.prm){const p=LS.get('params',{});const v=parseFloat(t.value);if(isFinite(v)&&v>0){p[t.dataset.prm]=v;LS.set('params',p);runBT()}else toast('請輸入大於 0 的數字')}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='sf')return;e.preventDefault();const a=$('#sa').value.trim();if(!a)return;
   if(/^0x[0-9a-fA-F]{40}$/.test(a)){toast('這是以太坊位址，目前只支援 TRON（T 開頭）');return}
-  if(!await validTron(a)){toast('不是有效的 TRON 位址（檢查碼不符）');return}go({k:'screen',a})});
+  if(!/^T/.test(a)||a.length!==34){toast(`TRON 位址要是 T 開頭、共 34 碼，你輸入的是 ${a.length} 碼。請從錢包或 Tronscan 直接複製貼上`);return}
+  if(!await validTron(a)){toast('位址裡有字元打錯（檢查碼不符）。請從錢包或 Tronscan 直接複製貼上，不要手打');return}go({k:'screen',a})});
 (async()=>{const m=location.hash.match(/^#a=(T\w{33})$/);if(m){VIEW={k:'screen',a:m[1]};STACK.push(VIEW)}await render();if(TAB==='watch'&&!VIEW)checkWatch()})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
